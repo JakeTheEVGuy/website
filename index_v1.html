@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jake The EV Guy's Builds</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #111111;
+            color: #ffffff;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: #222222;
+            padding: 30px;
+            border-radius: 10px;
+            border: 2px solid #333333;
+        }
+        h1 {
+            color: #ffcc00;
+            text-align: center;
+            margin-top: 5px;
+            font-size: 32px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+        select, input {
+            width: 100%;
+            padding: 10px;
+            background: #333333;
+            border: 1px solid #444444;
+            color: white;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+        .warning {
+            color: #ff4444;
+            font-size: 14px;
+            margin-top: 5px;
+            display: none;
+        }
+        .summary-box {
+            background: #1a1a1a;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 20px;
+            border-left: 5px solid #ffcc00;
+        }
+        .price-tag {
+            font-size: 24px;
+            color: #22c55e;
+            font-weight: bold;
+            text-align: center;
+            margin: 15px 0;
+            background: #14532d;
+            padding: 10px;
+            border-radius: 5px;
+        }
+        button {
+            width: 100%;
+            background: #ffcc00;
+            color: black;
+            border: none;
+            padding: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+        button:hover {
+            background: #e6b800;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>⚡ Jake The EV Guy's Builds</h1>
+    <p style="text-align: center; color: #aaa;">Design your ride. Pre-order online. Pay & pick up at the Aloha Stadium Swap Meet!</p>
+    
+    <hr style="border: 1px solid #333; margin-bottom: 25px;">
+
+    <form id="orderForm">
+        <!-- Vehicle Choice -->
+        <div class="form-group">
+            <label for="vehicleType">Choose Your Ride:</label>
+            <select id="vehicleType" onchange="calculatePrice()">
+                <option value="ebike">Electric Bicycle (Base: $600)</option>
+                <option value="escooter">Electric Scooter (Base: $450)</option>
+            </select>
+        </div>
+
+        <!-- Power Configurator -->
+        <div class="form-group">
+            <label for="motorPower">Motor Size:</label>
+            <select id="motorPower" onchange="calculatePrice()">
+                <option value="250">250W (Included)</option>
+                <option value="500">500W (+$100)</option>
+                <option value="750">750W (Max Legal Limit) (+$200)</option>
+                <option value="1000">1000W (Illegal for HI Streets)</option>
+            </select>
+            <div id="lawWarning" class="warning">⚠️ Error: Hawaii law limits street ebikes to 750W maximum! Please select a legal motor size.</div>
+        </div>
+
+        <!-- Battery Upgrade -->
+        <div class="form-group">
+            <label for="battery">Battery Range Pack:</label>
+            <select id="battery" onchange="calculatePrice()">
+                <option value="standard">Standard Range (Included)</option>
+                <option value="long">Long Range Pack (+$150)</option>
+                <option value="pro">Pro Ultra Range Pack (+$300)</option>
+            </select>
+        </div>
+
+        <!-- Frame Style -->
+        <div class="form-group">
+            <label for="style">Frame / Deck Color:</label>
+            <select id="style">
+                <option value="black">Matte Black</option>
+                <option value="white">Glossy White</option>
+                <option value="red">Racing Red</option>
+            </select>
+        </div>
+
+        <!-- Contact Info Section -->
+        <div class="form-group">
+            <label for="clientName">Your Name:</label>
+            <input type="text" id="clientName" placeholder="Enter your full name" onkeyup="updateSummary()" required>
+        </div>
+
+        <div class="form-group">
+            <label for="clientEmail">Email Address:</label>
+            <input type="email" id="clientEmail" placeholder="name@email.com" onkeyup="updateSummary()" required>
+        </div>
+
+        <div class="form-group">
+            <label for="clientPhone">Phone Number:</label>
+            <input type="tel" id="clientPhone" placeholder="(808) 555-0123" onkeyup="updateSummary()" required>
+        </div>
+
+        <!-- Live Price Display -->
+        <div class="price-tag">
+            Total Price: $<span id="totalPriceDisplay">600</span>
+        </div>
+
+        <!-- Live Summary Box -->
+        <div class="summary-box">
+            <h3>📋 Order Summary</h3>
+            <p><strong>Customer:</strong> <span id="sumName">---</span></p>
+            <p><strong>Contact:</strong> <span id="sumContact">---</span></p>
+            <p><strong>Pickup Location:</strong> Aloha Stadium Swap Meet (Saturday)</p>
+            <p><strong>Payment Due:</strong> Upon initial meeting at our booth</p>
+            <p><strong>Delivery:</strong> Following Saturday swap meet</p>
+        </div>
+
+        <button type="button" onclick="submitPreOrder()">Submit Pre-Order</button>
+    </form>
+</div>
+
+<script>
+    function calculatePrice() {
+        var vehicle = document.getElementById("vehicleType").value;
+        var motor = document.getElementById("motorPower").value;
+        var battery = document.getElementById("battery").value;
+        
+        var basePrice = 0;
+        var motorUpgrade = 0;
+        var batteryUpgrade = 0;
+
+        if (vehicle === "ebike") {
+            basePrice = 600;
+        } else if (vehicle === "escooter") {
+            basePrice = 450;
+        }
+
+        if (motor === "500") {
+            motorUpgrade = 100;
+        } else if (motor === "750") {
+            motorUpgrade = 200;
+        } else if (motor === "1000") {
+            motorUpgrade = 0;
+        }
+
+        if (battery === "long") {
+            batteryUpgrade = 150;
+        } else if (battery === "pro") {
+            batteryUpgrade = 300;
+        }
+
+        var warning = document.getElementById("lawWarning");
+        if (parseInt(motor) > 750) {
+            warning.style.display = "block";
+        } else {
+            warning.style.display = "none";
+        }
+
+        var finalTotal = basePrice + motorUpgrade + batteryUpgrade;
+        document.getElementById("totalPriceDisplay").innerText = finalTotal;
+    }
+
+    function updateSummary() {
+        var name = document.getElementById("clientName").value;
+        var email = document.getElementById("clientEmail").value;
+        var phone = document.getElementById("clientPhone").value;
+
+        document.getElementById("sumName").innerText = name ? name : "---";
+        
+        if (email && phone) {
+            document.getElementById("sumContact").innerText = phone + " / " + email;
+        } else if (email || phone) {
+            document.getElementById("sumContact").innerText = phone + email;
+        } else {
+            document.getElementById("sumContact").innerText = "---";
+        }
+    }
+
+    function submitPreOrder() {
+        var name = document.getElementById("clientName").value;
+        var email = document.getElementById("clientEmail").value;
+        var phone = document.getElementById("clientPhone").value;
+        var motor = document.getElementById("motorPower").value;
+        var currentPrice = document.getElementById("totalPriceDisplay").innerText;
+
+        if (!name || !email || !phone) {
+            alert("Please fill out your name, email, and phone number!");
+            return;
+        }
+        if (parseInt(motor) > 750) {
+            alert("Please fix the legal limit error before submitting!");
+            return;
+        }
+        alert("Success! Awesome choice, " + name + ".\nYour total order value is $" + currentPrice + ".\nWe will contact you at " + phone + " to confirm. See you Saturday at the Swap Meet!");
+    }
+</script>
+
+</body>
+</html>
